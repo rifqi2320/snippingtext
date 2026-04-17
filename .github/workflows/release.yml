@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build and Package
+        run: ./scripts/package_macos_app.sh
+
+      - name: Create Checksums
+        run: |
+          cd dist
+          shasum -a 256 SnippingText-macOS-universal.zip > SnippingText-macOS-universal.zip.sha256
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SnippingText-macOS-universal.zip
+            dist/SnippingText-macOS-universal.zip.sha256
+          generate_release_notes: true
